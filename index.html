@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-gradient-dark: radial-gradient(circle at 15% 20%, #1e293b 0%, #0f172a 45%, #020617 100%);
+      --bg-gradient-light: radial-gradient(circle at 15% 20%, #e0e7ff 0%, #f1f5f9 48%, #e2e8f0 100%);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    body.theme-dark {
+      background: var(--bg-gradient-dark);
+      color: #f8fafc;
+    }
+
+    body.theme-light {
+      background: var(--bg-gradient-light);
+      color: #0f172a;
+    }
+
+    /* Эстетика Glassmorphism в стиле Apple */
+    .glass-panel {
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .theme-dark .glass-panel {
+      background: rgba(30, 41, 59, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-light .glass-panel {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Кнопки калькулятора */
+    .calc-btn {
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .calc-btn:active,
+    .calc-btn.key-pressed {
+      transform: scale(0.94);
+      filter: brightness(1.15);
+    }
+
+    /* Цифровые клавиши */
+    .theme-dark .btn-num {
+      background: rgba(51, 65, 85, 0.55);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .theme-dark .btn-num:hover {
+      background: rgba(71, 85, 105, 0.75);
+    }
+
+    .theme-light .btn-num {
+      background: rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .theme-light .btn-num:hover {
+      background: #ffffff;
+    }
+
+    /* Служебные и инженерные клавиши */
+    .theme-dark .btn-fn {
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .theme-dark .btn-fn:hover {
+      background: rgba(148, 163, 184, 0.28);
+    }
+
+    .theme-light .btn-fn {
+      background: rgba(226, 232, 240, 0.75);
+      color: #1e293b;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .theme-light .btn-fn:hover {
+      background: rgba(203, 213, 225, 0.9);
+    }
+
+    /* Акцентные операторы в стиле Apple */
+    .btn-op {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.45);
+    }
+    .btn-op:hover {
+      filter: brightness(1.08);
+    }
+    .btn-op.active-op {
+      background: #ffffff;
+      color: #ea580c;
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+
+    .btn-eq {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
+    }
+    .btn-eq:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Тонкий скроллбар для истории */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    /* Декоративные фоновые сферы */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.45;
+      transition: opacity 0.4s ease;
+    }
+    .theme-light .orb {
+      opacity: 0.32;
+    }
+  </style>
+</head>
+<body class="theme-dark min-h-screen flex flex-col justify-between p-3 sm:p-6 selection:bg-blue-500 selection:text-white">
+
+  <!-- Фоновые световые пятна для глубины Glassmorphism -->
+  <div class="orb w-72 h-72 sm:w-96 sm:h-96 bg-blue-600/40 -top-16 -left-16"></div>
+  <div class="orb w-72 h-72 sm:w-96 sm:h-96 bg-amber-500/30 bottom-0 right-0"></div>
+
+  <!-- Всплывающее уведомление (Toast) вместо alert() -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div class="glass-panel px-4 py-2.5 rounded-2xl text-sm font-medium flex items-center gap-2 shadow-xl">
+      <span id="toastIcon" class="text-emerald-400">✓</span>
+      <span id="toastText">Скопировано в буфер обмена</span>
+    </div>
+  </div>
+
+  <!-- Верхняя панель управления -->
+  <header class="w-full max-w-5xl mx-auto mb-4 sm:mb-6">
+    <div class="glass-panel rounded-3xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Логотип и название -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white shadow-lg shadow-orange-500/25">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="11" x2="8.01" y2="11"></line>
+            <line x1="12" y1="11" x2="12.01" y2="11"></line>
+            <line x1="16" y1="11" x2="16.01" y2="11"></line>
+            <line x1="8" y1="15" x2="8.01" y2="15"></line>
+            <line x1="12" y1="15" x2="12.01" y2="15"></line>
+            <line x1="16" y1="15" x2="16.01" y2="15"></line>
+            <line x1="8" y1="19" x2="12" y2="19"></line>
+            <line x1="16" y1="19" x2="16.01" y2="19"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Калькулятор</h1>
+          <p class="text-xs opacity-60 hidden sm:block">Обычный и инженерный режим</p>
+        </div>
+      </div>
+
+      <!-- Переключатели и действия -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Переключатель режима: Обычный / Инженерный -->
+        <div class="p-1 rounded-2xl bg-slate-500/15 border border-white/10 flex items-center text-xs sm:text-sm font-medium">
+          <button type="button" id="modeBasicBtn" class="px-3 py-1.5 rounded-xl transition-all bg-blue-600 text-white shadow">
+            Обычный
+          </button>
+          <button type="button" id="modeSciBtn" class="px-3 py-1.5 rounded-xl transition-all opacity-75 hover:opacity-100">
+            Инженерный
+          </button>
+        </div>
+
+        <!-- Переключатель темы -->
+        <button type="button" id="themeToggleBtn" title="Сменить тему"
+          class="p-2.5 rounded-2xl btn-fn flex items-center gap-2 text-xs sm:text-sm font-medium">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel" class="hidden md:inline">Светлая</span>
+        </button>
+
+        <!-- Кнопка скачивания index.html для Netlify Drop -->
+        <button type="button" id="downloadHtmlBtn"
+          class="px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg shadow-emerald-600/25 transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span>Скачать index.html</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основная рабочая область -->
+  <main class="w-full max-w-5xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+    <!-- Левая / Центральная колонка: Калькулятор -->
+    <section id="calcContainer" class="lg:col-span-7 glass-panel rounded-[32px] p-4 sm:p-6 transition-all duration-300">
+
+      <!-- Верхняя строка индикаторов: Память, Углы (RAD/DEG) и Копирование -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="memoryIndicator" class="hidden px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            M: <span id="memoryValBadge">0</span>
+          </span>
+          <button type="button" id="angleToggleBtn" class="hidden px-2.5 py-1 rounded-xl text-xs font-semibold btn-fn">
+            DEG
+          </button>
+        </div>
+
+        <button type="button" id="copyResultBtn"
+          class="ml-auto px-3 py-1.5 rounded-xl btn-fn text-xs font-medium flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+          </svg>
+          <span>Копировать</span>
+        </button>
+      </div>
+
+      <!-- Дисплей калькулятора -->
+      <div class="rounded-3xl p-4 sm:p-5 mb-4 bg-slate-950/25 border border-white/10 flex flex-col justify-end min-h-[124px] sm:min-h-[140px] relative overflow-hidden">
+        <div id="expressionDisplay" class="text-right text-sm sm:text-base opacity-60 font-medium tracking-wide min-h-[24px] truncate mb-1"></div>
+        <div id="mainDisplay" class="text-right text-4xl sm:text-5xl md:text-6xl font-light tracking-tight tabular-nums overflow-x-auto whitespace-nowrap py-1">0</div>
+        <!-- Скрытое поле для надёжного копирования через execCommand -->
+        <textarea id="clipboardHelper" class="sr-only" readonly aria-hidden="true"></textarea>
+      </div>
+
+      <!-- Панель памяти: MC, MR, M+, M- -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-2.5 mb-3">
+        <button type="button" data-mem="MC" class="calc-btn btn-fn py-2.5 rounded-2xl text-xs sm:text-sm font-semibold">MC</button>
+        <button type="button" data-mem="MR" class="calc-btn btn-fn py-2.5 rounded-2xl text-xs sm:text-sm font-semibold">MR</button>
+        <button type="button" data-mem="M+" class="calc-btn btn-fn py-2.5 rounded-2xl text-xs sm:text-sm font-semibold">M+</button>
+        <button type="button" data-mem="M-" class="calc-btn btn-fn py-2.5 rounded-2xl text-xs sm:text-sm font-semibold">M−</button>
+      </div>
+
+      <!-- Сетка кнопок (адаптируется между обычным 4-колоночным и инженерным режимами) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+
+        <!-- Инженерная панель (скрыта в обычном режиме) -->
+        <div id="scientificPad" class="hidden md:col-span-5 grid grid-cols-3 gap-2 sm:gap-2.5">
+          <button type="button" data-sci="sin" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">sin</button>
+          <button type="button" data-sci="cos" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">cos</button>
+          <button type="button" data-sci="tan" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">tan</button>
+
+          <button type="button" data-sci="asin" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">sin⁻¹</button>
+          <button type="button" data-sci="acos" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">cos⁻¹</button>
+          <button type="button" data-sci="atan" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">tan⁻¹</button>
+
+          <button type="button" data-sci="sq" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">x²</button>
+          <button type="button" data-sci="cube" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">x³</button>
+          <button type="button" data-op="pow" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">xʸ</button>
+
+          <button type="button" data-sci="sqrt" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">√x</button>
+          <button type="button" data-sci="cbrt" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">∛x</button>
+          <button type="button" data-sci="inv" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">1/x</button>
+
+          <button type="button" data-sci="ln" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">ln</button>
+          <button type="button" data-sci="log10" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">log₁₀</button>
+          <button type="button" data-sci="fact" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">n!</button>
+
+          <button type="button" data-const="PI" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">π</button>
+          <button type="button" data-const="E" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">e</button>
+          <button type="button" data-sci="exp" class="calc-btn btn-fn py-3.5 rounded-2xl text-xs sm:text-sm font-medium">eˣ</button>
+        </div>
+
+        <!-- Базовая клавиатура калькулятора -->
+        <div id="basicPad" class="md:col-span-12 grid grid-cols-4 gap-2 sm:gap-2.5">
+          <!-- Ряд 1 -->
+          <button type="button" data-action="clear" id="clearBtn" class="calc-btn btn-fn py-4 rounded-2xl text-base sm:text-lg font-semibold text-rose-400">AC</button>
+          <button type="button" data-action="backspace" class="calc-btn btn-fn py-4 rounded-2xl text-base sm:text-lg font-semibold" title="Удалить символ">⌫</button>
+          <button type="button" data-action="percent" class="calc-btn btn-fn py-4 rounded-2xl text-base sm:text-lg font-semibold">%</button>
+          <button type="button" data-op="/" class="calc-btn btn-op py-4 rounded-2xl text-xl sm:text-2xl font-medium">÷</button>
+
+          <!-- Ряд 2 -->
+          <button type="button" data-digit="7" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">7</button>
+          <button type="button" data-digit="8" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">8</button>
+          <button type="button" data-digit="9" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">9</button>
+          <button type="button" data-op="*" class="calc-btn btn-op py-4 rounded-2xl text-xl sm:text-2xl font-medium">×</button>
+
+          <!-- Ряд 3 -->
+          <button type="button" data-digit="4" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">4</button>
+          <button type="button" data-digit="5" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">5</button>
+          <button type="button" data-digit="6" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">6</button>
+          <button type="button" data-op="-" class="calc-btn btn-op py-4 rounded-2xl text-xl sm:text-2xl font-medium">−</button>
+
+          <!-- Ряд 4 -->
+          <button type="button" data-digit="1" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">1</button>
+          <button type="button" data-digit="2" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">2</button>
+          <button type="button" data-digit="3" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">3</button>
+          <button type="button" data-op="+" class="calc-btn btn-op py-4 rounded-2xl text-xl sm:text-2xl font-medium">+</button>
+
+          <!-- Ряд 5 -->
+          <button type="button" data-action="negate" class="calc-btn btn-num py-4 rounded-2xl text-lg sm:text-xl font-medium">±</button>
+          <button type="button" data-digit="0" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">0</button>
+          <button type="button" data-action="decimal" class="calc-btn btn-num py-4 rounded-2xl text-xl sm:text-2xl font-medium">,</button>
+          <button type="button" data-action="equals" class="calc-btn btn-eq py-4 rounded-2xl text-xl sm:text-2xl font-semibold">=</button>
+        </div>
+      </div>
+
+      <!-- Подсказка по горячим клавишам -->
+      <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs opacity-60">
+        <span>Поддержка клавиатуры: 0–9, + − * /, Enter, Backspace, Esc</span>
+        <span>Клик по записи в истории подставляет значение</span>
+      </div>
+    </section>
+
+    <!-- Правая колонка: Живая история вычислений -->
+    <aside class="lg:col-span-5 glass-panel rounded-[32px] p-4 sm:p-6 flex flex-col max-h-[620px]">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base sm:text-lg font-bold tracking-tight">История</h2>
+          <span id="historyCount" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-400">0</span>
+        </div>
+        <button type="button" id="clearHistoryBtn" class="px-3 py-1.5 rounded-xl btn-fn text-xs font-medium text-rose-400 hover:text-rose-300">
+          Очистить
+        </button>
+      </div>
+
+      <!-- Список операций -->
+      <div id="historyList" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 pr-1 min-h-[260px]">
+        <div class="h-full flex flex-col items-center justify-center text-center py-12 opacity-55">
+          <svg class="w-10 h-10 mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <p class="text-sm font-medium">Журнал вычислений пуст</p>
+          <p class="text-xs mt-1">Выполните расчёт, и он появится здесь</p>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Подвал -->
+  <footer class="w-full max-w-5xl mx-auto mt-6 text-center text-xs opacity-50">
+    Автономное веб-приложение «Калькулятор» · Готово к публикации на Netlify Drop
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Ключи безопасного локального хранилища
+      const STORAGE_KEYS = {
+        theme: 'apple_glass_calc_theme_v1',
+        mode: 'apple_glass_calc_mode_v1',
+        angle: 'apple_glass_calc_angle_v1',
+        memory: 'apple_glass_calc_memory_v1',
+        history: 'apple_glass_calc_history_v1'
+      };
+
+      function safeGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          // Игнорируем ограничения sandbox/iframe
+        }
+      }
+
+      // Состояние калькулятора
+      const state = {
+        currentValue: '0',
+        previousValue: null,
+        operator: null,
+        waitingForOperand: false,
+        expression: '',
+        memory: parseFloat(safeGet(STORAGE_KEYS.memory, '0')) || 0,
+        theme: safeGet(STORAGE_KEYS.theme, 'dark'),
+        mode: safeGet(STORAGE_KEYS.mode, 'basic'), // 'basic' | 'scientific'
+        angleUnit: safeGet(STORAGE_KEYS.angle, 'DEG'), // 'DEG' | 'RAD'
+        history: []
+      };
+
+      try {
+        const savedHistory = JSON.parse(safeGet(STORAGE_KEYS.history, '[]'));
+        if (Array.isArray(savedHistory)) state.history = savedHistory;
+      } catch (e) {
+        state.history = [];
+      }
+
+      // Ссылки на DOM-элементы
+      const el = {
+        body: document.body,
+        mainDisplay: document.getElementById('mainDisplay'),
+        expressionDisplay: document.getElementById('expressionDisplay'),
+        clearBtn: document.getElementById('clearBtn'),
+        memoryIndicator: document.getElementById('memoryIndicator'),
+        memoryValBadge: document.getElementById('memoryValBadge'),
+        angleToggleBtn: document.getElementById('angleToggleBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        themeLabel: document.getElementById('themeLabel'),
+        modeBasicBtn: document.getElementById('modeBasicBtn'),
+        modeSciBtn: document.getElementById('modeSciBtn'),
+        scientificPad: document.getElementById('scientificPad'),
+        basicPad: document.getElementById('basicPad'),
+        historyList: document.getElementById('historyList'),
+        historyCount: document.getElementById('historyCount'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        copyResultBtn: document.getElementById('copyResultBtn'),
+        clipboardHelper: document.getElementById('clipboardHelper'),
+        downloadHtmlBtn: document.getElementById('downloadHtmlBtn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText'),
+        toastIcon: document.getElementById('toastIcon')
+      };
+
+      let toastTimer = null;
+      function showToast(message, icon = '✓') {
+        el.toastText.textContent = message;
+        el.toastIcon.textContent = icon;
+        el.toast.classList.remove('opacity-0', '-translate-y-3');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', '-translate-y-3');
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      // Форматирование числа для дисплея в стиле Apple (пробелы для тысяч, запятая для дробной части)
+      function formatNumberForDisplay(rawStr) {
+        if (rawStr === 'Ошибка' || rawStr === '∞' || rawStr === '-∞') return rawStr;
+        const isNegative = rawStr.startsWith('-');
+        const unsigned = isNegative ? rawStr.slice(1) : rawStr;
+
+        if (unsigned.includes('e') || unsigned.includes('E')) {
+          return rawStr.replace('.', ',');
+        }
+
+        const parts = unsigned.split('.');
+        const intPart = parts[0] || '0';
+        const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        const signPrefix = isNegative ? '−' : '';
+
+        if (parts.length > 1) {
+          return `${signPrefix}${formattedInt},${parts[1]}`;
+        }
+        return `${signPrefix}${formattedInt}`;
+      }
+
+      // Очистка погрешности плавающей точки (например 0.1 + 0.2 = 0.3)
+      function normalizeFloat(num) {
+        if (!Number.isFinite(num)) return null;
+        const rounded = parseFloat(num.toPrecision(12));
+        return Object.is(rounded, -0) ? 0 : rounded;
+      }
+
+      function getOperatorSymbol(op) {
+        const map = { '+': '+', '-': '−', '*': '×', '/': '÷', 'pow': '^' };
+        return map[op] || op;
+      }
+
+      // Обновление всего интерфейса
+      function updateUI() {
+        const formatted = formatNumberForDisplay(state.currentValue);
+        el.mainDisplay.textContent = formatted;
+
+        // Адаптивный размер шрифта на дисплее для длинных чисел
+        const len = formatted.length;
+        el.mainDisplay.classList.remove('text-4xl', 'sm:text-5xl', 'md:text-6xl', 'text-3xl', 'sm:text-4xl', 'text-2xl', 'sm:text-3xl');
+        if (len > 15) {
+          el.mainDisplay.classList.add('text-2xl', 'sm:text-3xl');
+        } else if (len > 11) {
+          el.mainDisplay.classList.add('text-3xl', 'sm:text-4xl');
+        } else {
+          el.mainDisplay.classList.add('text-4xl', 'sm:text-5xl', 'md:text-6xl');
+        }
+
+        el.expressionDisplay.textContent = state.expression;
+        el.clearBtn.textContent = (state.currentValue !== '0' || state.previousValue !== null) ? 'C' : 'AC';
+
+        // Подсветка активного оператора
+        document.querySelectorAll('[data-op]').forEach(btn => {
+          const isMatch = state.waitingForOperand && state.operator === btn.dataset.op;
+          btn.classList.toggle('active-op', isMatch);
+        });
+
+        // Индикатор памяти
+        if (state.memory !== 0) {
+          el.memoryIndicator.classList.remove('hidden');
+          el.memoryValBadge.textContent = formatNumberForDisplay(String(state.memory));
+        } else {
+          el.memoryIndicator.classList.add('hidden');
+        }
+      }
+
+      // Рендер истории вычислений
+      function renderHistory() {
+        el.historyCount.textContent = String(state.history.length);
+        if (state.history.length === 0) {
+          el.historyList.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-12 opacity-55">
+              <svg class="w-10 h-10 mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 15"></polyline>
+              </svg>
+              <p class="text-sm font-medium">Журнал вычислений пуст</p>
+              <p class="text-xs mt-1">Выполните расчёт, и он появится здесь</p>
+            </div>
+          `;
+          return;
+        }
+
+        el.historyList.innerHTML = state.history.map((item, idx) => `
+          <button type="button" data-history-idx="${idx}"
+            class="w-full text-right p-3.5 rounded-2xl bg-slate-500/10 hover:bg-slate-500/20 border border-white/10 transition-all group block">
+            <div class="flex items-center justify-between text-[11px] opacity-50 mb-1">
+              <span>${item.time}</span>
+              <span class="opacity-0 group-hover:opacity-100 text-blue-400 transition-opacity">Подставить ↵</span>
+            </div>
+            <div class="text-xs sm:text-sm opacity-70 truncate">${item.expr} =</div>
+            <div class="text-lg sm:text-xl font-semibold tabular-nums mt-0.5">${formatNumberForDisplay(item.result)}</div>
+          </button>
+        `).join('');
+      }
+
+      function pushHistory(expr, resultStr) {
+        const now = new Date();
+        const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        state.history.unshift({ expr, result: resultStr, time });
+        if (state.history.length > 50) state.history.pop();
+        safeSet(STORAGE_KEYS.history, JSON.stringify(state.history));
+        renderHistory();
+      }
+
+      // Ввод цифры
+      function inputDigit(digit) {
+        if (state.currentValue === 'Ошибка') {
+          state.currentValue = digit;
+          state.waitingForOperand = false;
+          updateUI();
+          return;
+        }
+
+        if (state.waitingForOperand) {
+          state.currentValue = digit;
+          state.waitingForOperand = false;
+        } else {
+          if (state.currentValue.replace('-', '').replace('.', '').length >= 16) return;
+          state.currentValue = state.currentValue === '0' ? digit : state.currentValue + digit;
+        }
+        updateUI();
+      }
+
+      // Ввод десятичной точки
+      function inputDecimal() {
+        if (state.currentValue === 'Ошибка') {
+          state.currentValue = '0.';
+          state.waitingForOperand = false;
+          updateUI();
+          return;
+        }
+        if (state.waitingForOperand) {
+          state.currentValue = '0.';
+          state.waitingForOperand = false;
+          updateUI();
+          return;
+        }
+        if (!state.currentValue.includes('.')) {
+          state.currentValue += '.';
+          updateUI();
+        }
+      }
+
+      // Очистка (C / AC)
+      function clearAll() {
+        if (state.currentValue !== '0' && state.previousValue !== null && !state.waitingForOperand) {
+          state.currentValue = '0';
+        } else {
+          state.currentValue = '0';
+          state.previousValue = null;
+          state.operator = null;
+          state.waitingForOperand = false;
+          state.expression = '';
+        }
+        updateUI();
+      }
+
+      // Удаление последнего символа
+      function backspace() {
+        if (state.waitingForOperand || state.currentValue === 'Ошибка') {
+          state.currentValue = '0';
+          state.waitingForOperand = false;
+          updateUI();
+          return;
+        }
+        if (state.currentValue.length <= 1 || (state.currentValue.length === 2 && state.currentValue.startsWith('-'))) {
+          state.currentValue = '0';
+        } else {
+          state.currentValue = state.currentValue.slice(0, -1);
+        }
+        updateUI();
+      }
+
+      // Смена знака (±)
+      function toggleSign() {
+        if (state.currentValue === '0' || state.currentValue === 'Ошибка') return;
+        state.currentValue = state.currentValue.startsWith('-')
+          ? state.currentValue.slice(1)
+          : '-' + state.currentValue;
+        updateUI();
+      }
+
+      // Процент (%)
+      function handlePercent() {
+        const val = parseFloat(state.currentValue);
+        if (!Number.isFinite(val)) return;
+
+        let res;
+        if (state.previousValue !== null && (state.operator === '+' || state.operator === '-')) {
+          res = normalizeFloat(state.previousValue * (val / 100));
+        } else {
+          res = normalizeFloat(val / 100);
+        }
+        state.currentValue = res === null ? 'Ошибка' : String(res);
+        updateUI();
+      }
+
+      // Базовое вычисление двух операндов
+      function computeBinary(a, b, op) {
+        switch (op) {
+          case '+': return normalizeFloat(a + b);
+          case '-': return normalizeFloat(a - b);
+          case '*': return normalizeFloat(a * b);
+          case '/': return b === 0 ? null : normalizeFloat(a / b);
+          case 'pow': return normalizeFloat(Math.pow(a, b));
+          default: return b;
+        }
+      }
+
+      // Выбор бинарного оператора
+      function handleOperator(nextOp) {
+        const inputVal = parseFloat(state.currentValue);
+        if (!Number.isFinite(inputVal)) {
+          state.currentValue = '0';
+          return;
+        }
+
+        if (state.operator && state.waitingForOperand) {
+          state.operator = nextOp;
+          state.expression = `${formatNumberForDisplay(String(state.previousValue))} ${getOperatorSymbol(nextOp)}`;
+          updateUI();
+          return;
+        }
+
+        if (state.previousValue === null) {
+          state.previousValue = inputVal;
+        } else if (state.operator) {
+          const result = computeBinary(state.previousValue, inputVal, state.operator);
+          if (result === null) {
+            state.currentValue = 'Ошибка';
+            state.previousValue = null;
+            state.operator = null;
+            state.expression = '';
+            state.waitingForOperand = true;
+            updateUI();
+            return;
+          }
+          state.currentValue = String(result);
+          state.previousValue = result;
+        }
+
+        state.waitingForOperand = true;
+        state.operator = nextOp;
+        state.expression = `${formatNumberForDisplay(String(state.previousValue))} ${getOperatorSymbol(nextOp)}`;
+        updateUI();
+      }
+
+      // Вычисление результата (=)
+      function handleEquals() {
+        if (state.operator === null || state.previousValue === null) return;
+        const inputVal = parseFloat(state.currentValue);
+        if (!Number.isFinite(inputVal)) return;
+
+        const exprText = `${formatNumberForDisplay(String(state.previousValue))} ${getOperatorSymbol(state.operator)} ${formatNumberForDisplay(String(inputVal))}`;
+        const result = computeBinary(state.previousValue, inputVal, state.operator);
+
+        if (result === null) {
+          state.currentValue = 'Ошибка';
+          state.expression = exprText;
+        } else {
+          const resStr = String(result);
+          state.currentValue = resStr;
+          state.expression = `${exprText} =`;
+          pushHistory(exprText, resStr);
+        }
+
+        state.previousValue = null;
+        state.operator = null;
+        state.waitingForOperand = true;
+        updateUI();
+      }
+
+      // Факториал для инженерного режима
+      function factorial(n) {
+        if (n < 0 || !Number.isInteger(n) || n > 170) return null;
+        if (n === 0 || n === 1) return 1;
+        let acc = 1;
+        for (let i = 2; i <= n; i++) acc *= i;
+        return normalizeFloat(acc);
+      }
+
+      // Унарные научные функции
+      function handleScientific(fn) {
+        const val = parseFloat(state.currentValue);
+        if (!Number.isFinite(val)) return;
+
+        const toRad = (deg) => deg * (Math.PI / 180);
+        const fromRad = (rad) => rad * (180 / Math.PI);
+        let result = null;
+        let label = '';
+
+        switch (fn) {
+          case 'sin':
+            result = normalizeFloat(Math.sin(state.angleUnit === 'DEG' ? toRad(val) : val));
+            label = `sin(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'cos':
+            result = normalizeFloat(Math.cos(state.angleUnit === 'DEG' ? toRad(val) : val));
+            label = `cos(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'tan':
+            if (state.angleUnit === 'DEG' && Math.abs(val % 180) === 90) {
+              result = null;
+            } else {
+              result = normalizeFloat(Math.tan(state.angleUnit === 'DEG' ? toRad(val) : val));
+            }
+            label = `tan(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'asin':
+            if (val >= -1 && val <= 1) {
+              const r = Math.asin(val);
+              result = normalizeFloat(state.angleUnit === 'DEG' ? fromRad(r) : r);
+            }
+            label = `sin⁻¹(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'acos':
+            if (val >= -1 && val <= 1) {
+              const r = Math.acos(val);
+              result = normalizeFloat(state.angleUnit === 'DEG' ? fromRad(r) : r);
+            }
+            label = `cos⁻¹(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'atan': {
+            const r = Math.atan(val);
+            result = normalizeFloat(state.angleUnit === 'DEG' ? fromRad(r) : r);
+            label = `tan⁻¹(${formatNumberForDisplay(String(val))})`;
+            break;
+          }
+          case 'sq':
+            result = normalizeFloat(val * val);
+            label = `(${formatNumberForDisplay(String(val))})²`;
+            break;
+          case 'cube':
+            result = normalizeFloat(val * val * val);
+            label = `(${formatNumberForDisplay(String(val))})³`;
+            break;
+          case 'sqrt':
+            result = val < 0 ? null : normalizeFloat(Math.sqrt(val));
+            label = `√(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'cbrt':
+            result = normalizeFloat(Math.cbrt(val));
+            label = `∛(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'inv':
+            result = val === 0 ? null : normalizeFloat(1 / val);
+            label = `1/(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'ln':
+            result = val <= 0 ? null : normalizeFloat(Math.log(val));
+            label = `ln(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'log10':
+            result = val <= 0 ? null : normalizeFloat(Math.log10(val));
+            label = `log₁₀(${formatNumberForDisplay(String(val))})`;
+            break;
+          case 'fact':
+            result = factorial(val);
+            label = `${formatNumberForDisplay(String(val))}!`;
+            break;
+          case 'exp':
+            result = normalizeFloat(Math.exp(val));
+            label = `e^(${formatNumberForDisplay(String(val))})`;
+            break;
+        }
+
+        if (result === null) {
+          state.currentValue = 'Ошибка';
+          state.expression = label;
+        } else {
+          const resStr = String(result);
+          state.currentValue = resStr;
+          state.expression = `${label} =`;
+          pushHistory(label, resStr);
+        }
+        state.waitingForOperand = true;
+        updateUI();
+      }
+
+      // Математические константы
+      function handleConstant(name) {
+        const val = name === 'PI' ? normalizeFloat(Math.PI) : normalizeFloat(Math.E);
+        state.currentValue = String(val);
+        state.waitingForOperand = false;
+        updateUI();
+      }
+
+      // Операции памяти (MC, MR, M+, M-)
+      function handleMemory(cmd) {
+        const cur = parseFloat(state.currentValue) || 0;
+        switch (cmd) {
+          case 'MC':
+            state.memory = 0;
+            showToast('Память очищена', '🗑');
+            break;
+          case 'MR':
+            state.currentValue = String(state.memory);
+            state.waitingForOperand = false;
+            break;
+          case 'M+':
+            state.memory = normalizeFloat(state.memory + cur) || 0;
+            state.waitingForOperand = true;
+            showToast('Добавлено в память', 'M+');
+            break;
+          case 'M-':
+            state.memory = normalizeFloat(state.memory - cur) || 0;
+            state.waitingForOperand = true;
+            showToast('Вычтено из памяти', 'M−');
+            break;
+        }
+        safeSet(STORAGE_KEYS.memory, String(state.memory));
+        updateUI();
+      }
+
+      // Переключение темы (Тёмная / Светлая)
+      function applyTheme(theme) {
+        state.theme = theme;
+        safeSet(STORAGE_KEYS.theme, theme);
+        if (theme === 'light') {
+          el.body.classList.remove('theme-dark');
+          el.body.classList.add('theme-light');
+          el.themeIcon.textContent = '🌙';
+          el.themeLabel.textContent = 'Тёмная';
+        } else {
+          el.body.classList.remove('theme-light');
+          el.body.classList.add('theme-dark');
+          el.themeIcon.textContent = '☀️';
+          el.themeLabel.textContent = 'Светлая';
+        }
+      }
+
+      // Переключение режима (Обычный / Инженерный)
+      function applyMode(mode) {
+        state.mode = mode;
+        safeSet(STORAGE_KEYS.mode, mode);
+        if (mode === 'scientific') {
+          el.scientificPad.classList.remove('hidden');
+          el.basicPad.classList.remove('md:col-span-12');
+          el.basicPad.classList.add('md:col-span-7');
+          el.angleToggleBtn.classList.remove('hidden');
+          el.modeSciBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+          el.modeSciBtn.classList.remove('opacity-75');
+          el.modeBasicBtn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+          el.modeBasicBtn.classList.add('opacity-75');
+        } else {
+          el.scientificPad.classList.add('hidden');
+          el.basicPad.classList.remove('md:col-span-7');
+          el.basicPad.classList.add('md:col-span-12');
+          el.angleToggleBtn.classList.add('hidden');
+          el.modeBasicBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+          el.modeBasicBtn.classList.remove('opacity-75');
+          el.modeSciBtn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+          el.modeSciBtn.classList.add('opacity-75');
+        }
+      }
+
+      // Копирование результата через document.execCommand('copy')
+      function copyResult() {
+        const cleanText = state.currentValue.replace('.', ',');
+        el.clipboardHelper.value = cleanText;
+        el.clipboardHelper.classList.remove('sr-only');
+        el.clipboardHelper.select();
+        el.clipboardHelper.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          showToast(`Скопировано: ${formatNumberForDisplay(state.currentValue)}`);
+        } catch (err) {
+          showToast('Не удалось скопировать', '!');
+        }
+        el.clipboardHelper.classList.add('sr-only');
+      }
+
+      // Скачивание чистого автономного index.html для Netlify Drop
+      function downloadStandaloneHtml() {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          // Сбрасываем временное состояние уведомления в скачиваемом файле
+          const toastEl = clone.querySelector('#toast');
+          if (toastEl) {
+            toastEl.classList.add('opacity-0', '-translate-y-3');
+            toastEl.classList.remove('opacity-100', 'translate-y-0');
+          }
+          const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'index.html';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Файл index.html скачан', '⬇');
+        } catch (e) {
+          showToast('Ошибка при скачивании файла', '!');
+        }
+      }
+
+      // Делегирование кликов по кнопкам калькулятора
+      document.addEventListener('click', (e) => {
+        const digitBtn = e.target.closest('[data-digit]');
+        if (digitBtn) return inputDigit(digitBtn.dataset.digit);
+
+        const opBtn = e.target.closest('[data-op]');
+        if (opBtn) return handleOperator(opBtn.dataset.op);
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          const act = actionBtn.dataset.action;
+          if (act === 'clear') return clearAll();
+          if (act === 'backspace') return backspace();
+          if (act === 'percent') return handlePercent();
+          if (act === 'negate') return toggleSign();
+          if (act === 'decimal') return inputDecimal();
+          if (act === 'equals') return handleEquals();
+        }
+
+        const sciBtn = e.target.closest('[data-sci]');
+        if (sciBtn) return handleScientific(sciBtn.dataset.sci);
+
+        const constBtn = e.target.closest('[data-const]');
+        if (constBtn) return handleConstant(constBtn.dataset.const);
+
+        const memBtn = e.target.closest('[data-mem]');
+        if (memBtn) return handleMemory(memBtn.dataset.mem);
+
+        const histBtn = e.target.closest('[data-history-idx]');
+        if (histBtn) {
+          const item = state.history[Number(histBtn.dataset.historyIdx)];
+          if (item) {
+            state.currentValue = item.result;
+            state.waitingForOperand = false;
+            updateUI();
+            showToast('Значение подставлено', '↵');
+          }
+        }
+      });
+
+      // Поддержка физической клавиатуры с визуальной анимацией нажатия
+      function pulseButton(selector) {
+        const btn = document.querySelector(selector);
+        if (!btn) return;
+        btn.classList.add('key-pressed');
+        setTimeout(() => btn.classList.remove('key-pressed'), 120);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          pulseButton(`[data-digit="${e.key}"]`);
+          inputDigit(e.key);
+        } else if (e.key === '.' || e.key === ',') {
+          e.preventDefault();
+          pulseButton('[data-action="decimal"]');
+          inputDecimal();
+        } else if (['+', '-', '*', '/'].includes(e.key)) {
+          e.preventDefault();
+          pulseButton(`[data-op="${e.key}"]`);
+          handleOperator(e.key);
+        } else if (e.key === '^') {
+          e.preventDefault();
+          pulseButton('[data-op="pow"]');
+          handleOperator('pow');
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          pulseButton('[data-action="equals"]');
+          handleEquals();
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          pulseButton('[data-action="backspace"]');
+          backspace();
+        } else if (e.key === 'Escape' || e.key === 'Delete') {
+          e.preventDefault();
+          pulseButton('[data-action="clear"]');
+          clearAll();
+        } else if (e.key === '%') {
+          e.preventDefault();
+          pulseButton('[data-action="percent"]');
+          handlePercent();
+        }
+      });
+
+      // Обработчики элементов управления шапки и истории
+      el.themeToggleBtn.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      el.modeBasicBtn.addEventListener('click', () => applyMode('basic'));
+      el.modeSciBtn.addEventListener('click', () => applyMode('scientific'));
+
+      el.angleToggleBtn.textContent = state.angleUnit;
+      el.angleToggleBtn.addEventListener('click', () => {
+        state.angleUnit = state.angleUnit === 'DEG' ? 'RAD' : 'DEG';
+        el.angleToggleBtn.textContent = state.angleUnit;
+        safeSet(STORAGE_KEYS.angle, state.angleUnit);
+        showToast(`Единицы углов: ${state.angleUnit}`, '∠');
+      });
+
+      el.copyResultBtn.addEventListener('click', copyResult);
+      el.downloadHtmlBtn.addEventListener('click', downloadStandaloneHtml);
+
+      el.clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        safeSet(STORAGE_KEYS.history, '[]');
+        renderHistory();
+        showToast('История очищена', '🗑');
+      });
+
+      // Инициализация приложения
+      applyTheme(state.theme);
+      applyMode(state.mode);
+      renderHistory();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
